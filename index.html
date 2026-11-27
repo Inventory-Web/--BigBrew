@@ -9,7 +9,7 @@
     <!-- Friendly rounded font (falls back to the system font if offline) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 
     <!-- Main stylesheet -->
     <link rel="stylesheet" href="style.css">
@@ -22,16 +22,16 @@
         <form class="login-card" id="loginForm">
             <div class="login-brand-mark">BB</div>
             <p class="login-eyebrow">BigBrew inventory</p>
-            <h1>Hey, welcome back!</h1>
-            <p class="login-description">Sign in and let's check on the stock.</p>
+            <h1>you're back!</h1>
+            <p class="login-description"></p>
             <label for="loginEmail">Email</label>
             <input id="loginEmail" type="email" placeholder="admin@bigbrew.com" autocomplete="username" required>
             <label for="loginPassword">Password</label>
             <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
             <p class="login-error" id="loginError" role="alert"></p>
-            <button class="primary-button login-submit" type="submit">Sign in</button>
-            <div class="demo-login"><strong>Demo account (just for trying things out)</strong><span>Email: admin@bigbrew.com</span><span>Password: BigBrew123</span></div>
-            <p class="login-footnote">Heads up: this is only a prototype, so the login isn't really secure.</p>
+            <button class="primary-button login-submit" type="submit">Let's go</button>
+            <div class="demo-login"><strong>Demo account </strong><span>Email: admin@bigbrew.com</span><span>Password: BigBrew123</span></div>
+            <p class="login-footnote"></p>
         </form>
     </section>
 
@@ -46,7 +46,7 @@
 
             <div>
                 <h1>BigBrew</h1>
-                <p>Inventory Workspace</p>
+                <p>our little stock room</p>
             </div>
         </div>
 
@@ -145,7 +145,7 @@
 
                 <div class="page-heading">
                     <div>
-                        <h3>Hey, good morning!</h3>
+                        <h3>Hello</h3>
                         <p>Here's how the shelves are looking today.</p>
                     </div>
 
@@ -244,7 +244,7 @@
                 <div class="ai-banner">
 
                     <div class="ai-banner-content">
-                        <h3>A quick thought from the AI</h3>
+                        <h3>The robot has thoughts</h3>
                         <p id="dashboardAIMessage">
                             Taking a look at your stock...
                         </p>
@@ -424,7 +424,7 @@
 
                     <div>
                         <h3>AI Usage Forecast</h3>
-                        <p>Estimated future usage based on recorded stock movements.</p>
+                        <p>A rough guess at what you'll use next, based on what you've logged.</p>
                     </div>
 
                     <button class="secondary-button" id="refreshForecastButton">
@@ -439,10 +439,10 @@
 
                     <div class="forecast-info">
                         <div>
-                            <h3>Inventory Intelligence</h3>
+                            <h3>Crystal ball (kind of)</h3>
                             <p>
-                                The system analyzes previous usage and estimates
-                                when ingredients may run low.
+                                Looks at what you've used before and guesses
+                                when stuff might run out.
                             </p>
                         </div>
                     </div>
@@ -505,7 +505,7 @@
 
                     <div>
                         <h3>Reports</h3>
-                        <p>View a simple summary of inventory performance.</p>
+                        <p>A simple look at how things are going.</p>
                     </div>
 
                     <button class="primary-button" id="generateReportButton">
