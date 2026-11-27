@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BigBrew Inventory System</title>
+
+    <!-- Friendly rounded font (falls back to the system font if offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Prototype login screen -->
+    <section class="login-screen" id="loginScreen">
+        <form class="login-card" id="loginForm">
+            <div class="login-brand-mark">BB</div>
+            <p class="login-eyebrow">BigBrew inventory</p>
+            <h1>Hey hey, you're back!</h1>
+            <p class="login-description">Pop in your details and let's peek at the stock.</p>
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" placeholder="admin@bigbrew.com" autocomplete="username" required>
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <p class="login-error" id="loginError" role="alert"></p>
+            <button class="primary-button login-submit" type="submit">Let's go</button>
+            <div class="demo-login"><strong>Demo account (just for trying things out)</strong><span>Email: admin@bigbrew.com</span><span>Password: BigBrew123</span></div>
+            <p class="login-footnote">Heads up: this is only a prototype, so the login isn't really secure.</p>
+        </form>
+    </section>
+
+
+    <!-- =========================================================
+         NAVIGATION BAR
+    ========================================================== -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">BB</div>
+
+            <div>
+                <h1>BigBrew</h1>
+                <p>our little stock room</p>
+            </div>
+        </div>
+
+        <nav class="navigation">
+
+            <button class="nav-button active" data-page="dashboard">
+                <span>Dashboard</span>
+            </button>
+
+            <button class="nav-button" data-page="inventory">
+                <span>Inventory</span>
+            </button>
+
+            <button class="nav-button" data-page="movements">
+                <span>Stock Movements</span>
+            </button>
+
+            <button class="nav-button" data-page="alerts">
+                <span>Alerts</span>
+            </button>
+
+            <button class="nav-button" data-page="forecast">
+                <span>AI Forecast</span>
+            </button>
+
+            <button class="nav-button" data-page="reports">
+                <span>Reports</span>
+            </button>
+
+            <button class="nav-button" data-page="settings">
+                <span>Settings</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- =========================================================
+         MAIN CONTENT
+    ========================================================== -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+
+            <!-- Hidden in the top-bar layout; kept so script.js can still find it -->
+            <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Menu"></button>
+
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p id="pageSubtitle">Overview of your inventory</p>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="theme-toggle" id="themeButton" type="button"
+                    title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false"
+                    onclick="(function(){var dark=document.body.classList.toggle('dark-mode');document.documentElement.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('bigbrew_theme',dark?'dark':'light')}catch(e){}var label=this.querySelector('.theme-toggle-label');if(label)label.textContent=dark?'Light mode':'Dark mode';this.title=dark?'Switch to light mode':'Switch to dark mode';this.setAttribute('aria-label',this.title);this.setAttribute('aria-pressed',String(dark));}).call(this)">
+                    <span class="theme-toggle-icon" id="themeIcon" hidden></span>
+                    <span class="theme-toggle-label">Dark mode</span>
+                </button>
+
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">A</div>
+
+                    <div>
+                        <strong id="currentUserName">Admin</strong>
+                        <small>Inventory Manager</small>
+                    </div>
+                </div>
+                <button class="logout-button" id="logoutButton" type="button">See ya</button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================================
+             PAGE CONTAINER
+        ====================================================== -->
+        <div class="page-container">
+
+
+            <!-- =================================================
+                 DASHBOARD PAGE
+            ================================================== -->
+            <section class="page active" id="page-dashboard">
+
+                <div class="page-heading">
+                    <div>
+                        <h3>Morning, boss!</h3>
+                        <p>Here's how the shelves are looking today.</p>
+                    </div>
+
+                    <button class="primary-button" id="dashboardStockButton">
+                        + Log some stock
+                    </button>
+                </div>
+
+
+                <!-- STAT CARDS -->
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Total Items</p>
+                            <h3 id="totalItems">0</h3>
+                            <span class="stat-description">Tracked ingredients</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Low Stock</p>
+                            <h3 id="lowStockItems">0</h3>
+                            <span class="stat-description">Running low</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Out of Stock</p>
+                            <h3 id="outOfStockItems">0</h3>
+                            <span class="stat-description">All gone</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <p>AI Alerts</p>
+                            <h3 id="aiAlertCount">0</h3>
+                            <span class="stat-description">Something looks off</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- DASHBOARD GRID -->
+                <div class="dashboard-grid">
+
+                    <!-- INVENTORY SUMMARY -->
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Inventory Summary</h3>
+                                <p>Current stock status</p>
+                            </div>
+
+                            <button class="text-button" data-page-link="inventory">
+                                View All
+                            </button>
+                        </div>
+
+                        <div id="dashboardInventoryList" class="inventory-summary-list">
+                            <!-- JavaScript inserts inventory here -->
+                        </div>
+
+                    </div>
+
+
+                    <!-- RECENT ACTIVITY -->
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Activity</h3>
+                                <p>Latest inventory movements</p>
+                            </div>
+
+                            <button class="text-button" data-page-link="movements">
+                                View All
+                            </button>
+                        </div>
+
+                        <div id="recentActivityList" class="activity-list">
+                            <!-- JavaScript inserts activities here -->
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AI INSIGHT -->
+                <div class="ai-banner">
+
+                    <div class="ai-banner-content">
+                        <h3>The robot has thoughts</h3>
+                        <p id="dashboardAIMessage">
+                            Taking a look at your stock...
+                        </p>
+                    </div>
+
+                    <button class="secondary-button" data-page-link="forecast">
+                        View Forecast
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 INVENTORY PAGE
+            ================================================== -->
+            <section class="page" id="page-inventory">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>Inventory</h3>
+                        <p>Everything in the stock room, all in one place.</p>
+                    </div>
+
+                    <button class="primary-button" id="inventoryAddButton">
+                        + Add Stock
+                    </button>
+
+                </div>
+
+
+                <!-- INVENTORY TOOLBAR -->
+                <div class="toolbar">
+
+                    <div class="search-box">
+                        <input
+                            type="text"
+                            id="inventorySearch"
+                            placeholder="Looking for something?"
+                        >
+                    </div>
+
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Powder">Powder</option>
+                        <option value="Toppings">Toppings</option>
+                        <option value="Packaging">Packaging</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <select id="stockFilter">
+                        <option value="all">All Stock Status</option>
+                        <option value="normal">Normal</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+
+                </div>
+
+
+                <!-- INVENTORY TABLE -->
+                <div class="table-panel">
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Ingredient</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Minimum</th>
+                                    <th>Status</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventoryTableBody">
+                                <!-- JavaScript inserts rows -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 STOCK MOVEMENTS PAGE
+            ================================================== -->
+            <section class="page" id="page-movements">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>Stock Movements</h3>
+                        <p>What came in and what went out.</p>
+                    </div>
+
+                    <button class="primary-button" id="movementAddButton">
+                        + Log a movement
+                    </button>
+
+                </div>
+
+
+                <div class="table-panel">
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Ingredient</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Reason</th>
+                                    <th>User</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="movementsTableBody">
+                                <!-- JavaScript inserts rows -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 ALERTS PAGE
+            ================================================== -->
+            <section class="page" id="page-alerts">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>Alerts</h3>
+                        <p>Things worth keeping an eye on.</p>
+                    </div>
+
+                </div>
+
+                <div id="alertsContainer" class="alerts-container">
+                    <!-- JavaScript inserts alerts -->
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 AI FORECAST PAGE
+            ================================================== -->
+            <section class="page" id="page-forecast">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>AI Usage Forecast</h3>
+                        <p>A rough guess at what you'll use next, based on what you've logged.</p>
+                    </div>
+
+                    <button class="secondary-button" id="refreshForecastButton">
+                        Refresh Analysis
+                    </button>
+
+                </div>
+
+
+                <!-- AI SUMMARY -->
+                <div class="forecast-summary">
+
+                    <div class="forecast-info">
+                        <div>
+                            <h3>Crystal ball (kind of)</h3>
+                            <p>
+                                Looks at what you've used before and guesses
+                                when stuff might run out.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ai-confidence">
+                        <span>Model Status</span>
+                        <strong>Prototype</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- FORECAST TABLE -->
+                <div class="table-panel">
+
+                    <div class="panel-header inside-panel">
+
+                        <div>
+                            <h3>Usage Forecast</h3>
+                            <p>Estimated inventory consumption</p>
+                        </div>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Ingredient</th>
+                                    <th>Current Stock</th>
+                                    <th>Daily Usage</th>
+                                    <th>Estimated Days Left</th>
+                                    <th>Risk</th>
+                                    <th>Recommendation</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="forecastTableBody">
+                                <!-- JavaScript inserts forecasts -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 REPORTS PAGE
+            ================================================== -->
+            <section class="page" id="page-reports">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>Reports</h3>
+                        <p>A simple look at how things are going.</p>
+                    </div>
+
+                    <button class="primary-button" id="generateReportButton">
+                        Generate Report
+                    </button>
+
+                </div>
+
+
+                <div class="report-grid">
+
+                    <div class="report-card">
+                        <p>Total Ingredients</p>
+                        <h3 id="reportTotalItems">0</h3>
+                    </div>
+
+                    <div class="report-card">
+                        <p>Total Movements</p>
+                        <h3 id="reportTotalMovements">0</h3>
+                    </div>
+
+                    <div class="report-card">
+                        <p>Low Stock Items</p>
+                        <h3 id="reportLowStock">0</h3>
+                    </div>
+
+                    <div class="report-card">
+                        <p>AI Alerts</p>
+                        <h3 id="reportAIAlerts">0</h3>
+                    </div>
+
+                </div>
+
+
+                <div class="panel report-output">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Inventory Report</h3>
+                            <p id="reportGeneratedDate">No report generated yet.</p>
+                        </div>
+                    </div>
+
+                    <div id="reportContent">
+                        <div class="empty-state">
+                            <h3>Nothing here yet</h3>
+                            <p>Hit "Generate Report" and we'll put one together.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 SETTINGS PAGE
+            ================================================== -->
+            <section class="page" id="page-settings">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h3>Settings</h3>
+                        <p>Make it work the way you like.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="settings-grid">
+
+                    <div class="panel settings-card">
+
+                        <div class="settings-title">
+                            <div>
+                                <h3>System Information</h3>
+                                <p>Basic application settings</p>
+                            </div>
+                        </div>
+
+                        <label>
+                            Cafe Name
+
+                            <input
+                                type="text"
+                                id="cafeNameInput"
+                                placeholder="BigBrew Cafe"
+                            >
+                        </label>
+
+                        <label>
+                            Currency
+
+                            <input
+                                type="text"
+                                id="currencyInput"
+                                placeholder="₱"
+                                maxlength="3"
+                            >
+                        </label>
+
+                        <button class="primary-button" id="saveSettingsButton">
+                            Save Settings
+                        </button>
+
+                    </div>
+
+
+                    <div class="panel settings-card">
+
+                        <div class="settings-title">
+                            <div>
+                                <h3>Inventory Rules</h3>
+                                <p>Configure stock detection</p>
+                            </div>
+                        </div>
+
+                        <label>
+                            Default Minimum Stock
+
+                            <input
+                                type="number"
+                                id="minimumStockInput"
+                                min="0"
+                            >
+                        </label>
+
+                        <label>
+                            Anomaly Limit
+
+                            <input
+                                type="number"
+                                id="anomalyLimitInput"
+                                min="1"
+                            >
+                        </label>
+
+                        <button class="secondary-button" id="saveRulesButton">
+                            Save Rules
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =========================================================
+         STOCK MOVEMENT MODAL
+    ========================================================== -->
+    <div class="modal-overlay" id="stockModal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+
+                <div>
+                    <h3>Log a stock movement</h3>
+                    <p>Something came in or went out? Note it here.</p>
+                </div>
+
+                <button class="close-button" id="closeStockModal" type="button">
+                    Close
+                </button>
+
+            </div>
+
+
+            <form id="stockForm">
+
+                <div class="form-group">
+
+                    <label for="movementType">
+                        Movement Type
+                    </label>
+
+                    <select id="movementType" required>
+                        <option value="in">Stock In</option>
+                        <option value="out">Stock Out</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="ingredientSelect">
+                        Ingredient
+                    </label>
+
+                    <select id="ingredientSelect" required>
+                        <!-- JavaScript inserts ingredients -->
+                    </select>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="quantityInput">
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantityInput"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Example: 5"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="unitInput">
+                            Unit
+                        </label>
+
+                        <select id="unitInput" required>
+                            <option value="g">g</option>
+                            <option value="kg">kg</option>
+                            <option value="ml">ml</option>
+                            <option value="L">L</option>
+                            <option value="pcs">pcs</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div id="unitValidationMessage" class="validation-message">
+                    Pick an ingredient and enter how much.
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="movementReason">
+                        Reason
+                    </label>
+
+                    <select id="movementReason">
+
+                        <option value="Purchase">
+                            Purchase / Delivery
+                        </option>
+
+                        <option value="Usage">
+                            Daily Usage
+                        </option>
+
+                        <option value="Waste">
+                            Waste
+                        </option>
+
+                        <option value="Adjustment">
+                            Inventory Adjustment
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="movementNotes">
+                        Notes
+                    </label>
+
+                    <textarea
+                        id="movementNotes"
+                        rows="3"
+                        placeholder="Anything worth remembering? (optional)"
+                    ></textarea>
+
+                </div>
+
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="cancelStockButton"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Save Movement
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <!-- Kept (hidden) so script.js can still find it -->
+        <span id="toastIcon" hidden></span>
+        <span id="toastMessage">Saved successfully.</span>
+    </div>
+
+
+    <!-- Main JavaScript -->
+    <script src="script.js" defer></script>
+
+</body>
+</html>
